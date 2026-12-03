@@ -47,4 +47,4 @@ newman run postman/Restful-Booker.postman_collection.json -e postman/Restful-Boo
 Postman - Newman - JIRA - Android Studio Emulator - ADB - GitHub Actions
 
 ## Author
-<Your Name> - QA Engineer | <LinkedIn URL> | <email>
+<Prahul Sanjay T> - QA Engineer | <linkedin.com/in/prahul-sanjay-t-96032b2a4/> | <prahulsanjay2006@gmail.com>
