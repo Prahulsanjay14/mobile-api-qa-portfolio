@@ -1,0 +1,14 @@
+name: API Tests (Newman)
+on: [push, workflow_dispatch]
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install -g newman newman-reporter-htmlextra
+      - run: newman run postman/Restful-Booker.postman_collection.json -e postman/Restful-Booker.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export reports/newman-report.html
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with: { name: newman-report, path: reports/newman-report.html }

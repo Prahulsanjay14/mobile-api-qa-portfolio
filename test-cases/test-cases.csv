@@ -1,0 +1,43 @@
+TC ID,Module,Title,Type,Priority,Preconditions,Steps,Test Data,Expected Result,Actual Result,Status
+AND-01,App Launch,App launches successfully,Smoke,High,App installed,1. Tap app icon,-,App opens to Explore feed without crash or ANR,,Not Run
+AND-02,Search,Search returns results for valid keyword,Smoke,High,"App open, internet on","1. Tap search bar
+2. Type keyword
+3. Observe results",Keyword: Chennai,Relevant article suggestions appear within 3 sec,,Not Run
+AND-03,Article,Open article from search results,Smoke,High,Search results shown,1. Tap first result,Keyword: Chennai,"Article page loads with title, image and content",,Not Run
+AND-04,Navigation,Bottom navigation tabs switch correctly,Sanity,Medium,App open,"1. Tap Explore, Saved, Search, History/More tabs in turn",-,Each tab opens its screen; selected tab is highlighted,,Not Run
+AND-05,Saved,Save article to reading list,Functional,High,Article open,"1. Tap bookmark icon
+2. Open Saved tab",Article: Chennai,Article appears in default reading list,,Not Run
+AND-06,Saved,Remove article from reading list,Functional,Medium,Article saved,"1. Open Saved tab
+2. Long-press article
+3. Select Remove",-,Article removed; list updates immediately,,Not Run
+AND-07,Settings,Change app language,Functional,Medium,App open,"1. Settings > Wikipedia languages
+2. Add Tamil
+3. Return to search",Language: Tamil,Tamil search results available,,Not Run
+AND-08,Settings,Switch theme to Dark,Functional,Low,App open,"1. Settings > Theme
+2. Select Dark",-,UI switches to dark theme; text stays readable,,Not Run
+AND-09,Search,Empty search submission,Edge-Case,Medium,App open,"1. Tap search bar
+2. Submit with empty field",Input: (empty),No crash; recent searches or prompt shown,,Not Run
+AND-10,Search,Special characters and emoji in search,Edge-Case,Medium,App open,1. Enter special chars in search,@#$%^&*()  😀,No crash; 'no results' message or graceful handling,,Not Run
+AND-11,Search,Very long search string (300 chars),Edge-Case,Low,App open,"1. Paste 300-char string
+2. Observe",300 x 'a',App stays responsive; no ANR or UI overflow,,Not Run
+AND-12,Network,Open article with no internet,Edge-Case,High,"Airplane mode ON, article not cached","1. Search keyword
+2. Open article",Keyword: Chennai,Clear offline error message with retry option; no crash,,Not Run
+AND-13,Network,Network lost while article is loading,Edge-Case,Medium,"App open, internet on","1. Open large article
+2. Toggle airplane mode mid-load",Article: India,Error/retry shown; app recovers when network returns,,Not Run
+AND-14,Lifecycle,Rotate device on article page,Edge-Case,Medium,Article open,1. Rotate portrait to landscape and back,-,Scroll position and content preserved; no crash,,Not Run
+AND-15,Lifecycle,Resume app from background,Sanity,Medium,Article open,"1. Press Home
+2. Wait 2 min
+3. Reopen app",-,App returns to same article state,,Not Run
+API-01,Health,GET /ping health check,Smoke,High,API reachable,1. Send GET https://restful-booker.herokuapp.com/ping,-,Status 201; body 'Created',,Not Run
+API-02,Auth,POST /auth with valid credentials,Smoke,High,None,1. POST https://restful-booker.herokuapp.com/auth with JSON body,admin / password123,Status 200; response contains non-empty 'token',,Not Run
+API-03,Booking,GET /booking returns booking IDs,Sanity,High,None,1. GET https://restful-booker.herokuapp.com/booking,-,Status 200; JSON array of objects with 'bookingid'; time < 2000 ms,,Not Run
+API-04,Booking,POST /booking creates booking,Functional,High,None,1. POST https://restful-booker.herokuapp.com/booking with valid JSON,"firstname, lastname, totalprice, depositpaid, bookingdates, additionalneeds",Status 200; 'bookingid' returned; echoed payload matches request,,Not Run
+API-05,Booking,GET /booking/{id} returns correct data,Functional,High,Booking created (API-04),1. GET https://restful-booker.herokuapp.com/booking/{id},id from API-04,Status 200; fields and data types match created booking,,Not Run
+API-06,Booking,PUT /booking/{id} updates booking with token,Functional,High,Valid token + booking id,1. PUT https://restful-booker.herokuapp.com/booking/{id} with Cookie: token=<token>,Updated lastname/totalprice,Status 200; updated values reflected in response,,Not Run
+API-07,Booking,DELETE /booking/{id} with token,Functional,Medium,Valid token + booking id,"1. DELETE https://restful-booker.herokuapp.com/booking/{id}
+2. GET same id",id from API-04,DELETE returns 201; follow-up GET returns 404,,Not Run
+API-08,Auth,POST /auth with invalid credentials,Edge-Case,High,None,1. POST https://restful-booker.herokuapp.com/auth with wrong password,admin / wrongpass,Response body shows 'Bad credentials'; no token returned,,Not Run
+API-09,Booking,DELETE without auth token,Edge-Case,High,Booking exists,1. DELETE https://restful-booker.herokuapp.com/booking/{id} without Cookie/Authorization,-,Status 403 Forbidden; booking NOT deleted,,Not Run
+API-10,Booking,GET non-existent booking ID,Edge-Case,Medium,None,1. GET https://restful-booker.herokuapp.com/booking/99999999,id: 99999999,Status 404 Not Found,,Not Run
+API-11,Booking,POST /booking with missing required fields,Edge-Case,Medium,None,1. POST https://restful-booker.herokuapp.com/booking with body {},{},"Server returns a 4xx validation error, not a 500 (verify and log if 500)",,Not Run
+API-12,Booking,POST /booking with negative totalprice and wrong types,Edge-Case,Medium,None,"1. POST https://restful-booker.herokuapp.com/booking with totalprice=-100, depositpaid='yes'",totalprice: -100,Request rejected with 400; invalid data not stored,,Not Run
